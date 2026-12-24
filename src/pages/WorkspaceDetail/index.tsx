@@ -1,9 +1,10 @@
+import { isAxiosError } from "axios";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useMutation, useQuery } from "@apollo/client";
 import cs from "classnames";
 import { GET_ADMIN_WORKSPACE, MARK_INVOICE_PAID } from "../../api/queries";
-import { loginAsClient } from "../../api/auth";
+import { createLoginToClientCode } from "../../api/auth";
 import { SettingsTable } from "../../components/SettingsTable";
 import { MembersTable, TeamSection, type Member } from "./TeamSection";
 import { TrialSection, type Trial } from "./TrialSection";
@@ -117,23 +118,23 @@ export function WorkspaceDetailPage() {
 
   const impersonate = async () => {
     if (ws.ownerId == null) return;
+    const appUri = import.meta.env.VITE_APP_URI;
+    if (!appUri) {
+      setImpersonateError("VITE_APP_URI is not set, so there is no app to open.");
+      return;
+    }
     setImpersonateError(null);
     setImpersonating(true);
     try {
-      const ok = await loginAsClient(ws.ownerId);
-      if (!ok) throw new Error();
-      const appUri = import.meta.env.VITE_APP_URI;
-      if (appUri) {
-        window.location.href = appUri;
-      } else {
-        // Кука уже подменена, а идти некуда: честнее сказать это, чем молча
-        // оставить админку в состоянии, где каждый следующий запрос упадёт.
-        setImpersonateError(
-          "Signed in as the owner, but VITE_APP_URI is not set — open the main app manually. This admin session is now the owner's.",
-        );
-      }
-    } catch {
-      setImpersonateError("Could not sign in as the owner.");
+      const code = await createLoginToClientCode(ws.ownerId);
+      // Код во фрагменте: он не уходит ни на сервер, ни в Referer.
+      window.location.href = `${appUri.replace(/\/$/, "")}/admin-login-to-client#code=${encodeURIComponent(code)}`;
+    } catch (error) {
+      setImpersonateError(
+        isAxiosError(error) && error.response?.status === 409
+          ? "The owner has never signed in, so there is no session to enter."
+          : "Could not sign in as the owner.",
+      );
     } finally {
       setImpersonating(false);
     }

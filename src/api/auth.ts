@@ -28,18 +28,17 @@ export const logout = async (): Promise<void> => {
 };
 
 /**
- * Войти в основное приложение владельцем воркспейса.
+ * Одноразовый код для входа в основное приложение владельцем воркспейса.
  *
- * Эндпоинт был написан задолго до этой админки и до сих пор не использовался.
- * Он подменяет куку сессии на клиентскую, поэтому админская сессия в этой
- * вкладке после вызова заканчивается — здесь это осознанно: возврат обратно
- * делает кнопка ReturnToAdmin в основном приложении, а не эта.
+ * Куку клиента отсюда не поставить: админка и приложение ходят на один бэкенд
+ * под разными хостами, а кука сессии привязана к хосту. Поэтому код меняет на
+ * сессию само приложение (/admin-login-to-client), а сессия админки не меняется.
  */
-export const loginAsClient = async (userId: number): Promise<boolean> => {
-  const response = await client.post(
-    "auth/admin-login-to-client",
+export const createLoginToClientCode = async (userId: number): Promise<string> => {
+  const response = await client.post<{ code: string }>(
+    "auth/admin-login-to-client/code",
     { userId },
     { headers: { "Content-Type": "application/json" } },
   );
-  return response.status === 200 || response.status === 201;
+  return response.data.code;
 };
