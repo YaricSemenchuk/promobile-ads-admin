@@ -422,3 +422,65 @@
   color: var(--ui-text-primary-warning, #f79009);
   background: color-mix(in srgb, var(--ui-text-primary-warning, #f79009) 12%, transparent);
 }
+
+// -- Команда: поиск пользователя и его результаты под полем. ----------------
+.userSearch {
+  width: 100%;
+  max-width: 420px;
+}
+
+.userResults {
+  display: flex;
+  flex-direction: column;
+  max-width: 420px;
+  padding: var(--ds-space-4, 4px);
+  box-sizing: border-box;
+  border: 1px solid var(--ui-border-primary-default);
+  border-radius: var(--ds-radius-control-large, 12px);
+}
+
+.userOption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--ds-space-8, 8px) var(--ds-space-12, 12px);
+  border: none;
+  border-radius: var(--ds-radius-control-small, 8px);
+  background: none;
+  color: var(--ui-text-primary-default);
+  font: inherit;
+  font-size: var(--ds-font-size-14, 14px);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    outline: none;
+    background: color-mix(in srgb, var(--button-brand-primary-bg-default, #4262ff) 12%, transparent);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+.userHint {
+  padding: var(--ds-space-8, 8px) var(--ds-space-12, 12px);
+  font-size: var(--ds-font-size-12, 12px);
+  color: var(--ui-text-secondary-default);
+}
+
+.pickedUser {
+  font-size: var(--ds-font-size-14, 14px);
+  font-weight: var(--ds-font-weight-medium, 500);
+  color: var(--ui-text-primary-default);
+}
+
+// Как .error, но без нижнего отступа: в форме расстояние задаёт gap.
+.formError {
+  color: var(--ui-text-primary-error, #f04438);
+  font-size: var(--ds-font-size-12, 13px);
+  line-height: var(--ds-line-height-16, 16px);
+}

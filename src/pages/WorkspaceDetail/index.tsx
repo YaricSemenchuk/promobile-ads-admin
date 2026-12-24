@@ -5,6 +5,7 @@ import cs from "classnames";
 import { GET_ADMIN_WORKSPACE, MARK_INVOICE_PAID } from "../../api/queries";
 import { loginAsClient } from "../../api/auth";
 import { SettingsTable } from "../../components/SettingsTable";
+import { MembersTable, TeamSection, type Member } from "./TeamSection";
 import { TrialSection, type Trial } from "./TrialSection";
 import styles from "./styles.module.scss";
 
@@ -88,6 +89,7 @@ export function WorkspaceDetailPage() {
     MARK_INVOICE_PAID,
     { onCompleted: () => refetch() },
   );
+  const [showMembers, setShowMembers] = useState(false);
   const [confirmId, setConfirmId] = useState<number | null>(null);
 
   if (!Number.isFinite(workspaceId)) return <div className={styles.state}>Bad workspace id.</div>;
@@ -111,6 +113,7 @@ export function WorkspaceDetailPage() {
   const charges: Charge[] = detail.charges ?? [];
   const connections: Connection[] = detail.connections ?? [];
   const trials: Trial[] = detail.trials ?? [];
+  const members: Member[] = detail.members ?? [];
 
   const impersonate = async () => {
     if (ws.ownerId == null) return;
@@ -174,10 +177,15 @@ export function WorkspaceDetailPage() {
             <span className={toneOf(ws.billingStatus ?? "")}>{ws.billingStatus ?? "—"}</span>
           </div>
         </div>
-        <div className={styles.tile}>
+        <button
+          type="button"
+          className={cs(styles.tile, styles.tileButton, { [styles.tileActive]: showMembers })}
+          onClick={() => setShowMembers((v) => !v)}
+          aria-expanded={showMembers}
+        >
           <div className={styles.tileLabel}>Members</div>
           <div className={styles.tileValue}>{ws.memberCount}</div>
-        </div>
+        </button>
         <div className={styles.tile}>
           <div className={styles.tileLabel}>ASA connections</div>
           <div className={styles.tileValue}>
@@ -186,12 +194,21 @@ export function WorkspaceDetailPage() {
         </div>
       </div>
 
+      {showMembers && (
+        <>
+          <h2 className={styles.sectionTitle}>Members</h2>
+          <MembersTable members={members} />
+        </>
+      )}
+
       <TrialSection
         workspaceId={workspaceId}
         billingStatus={ws.billingStatus}
         trials={trials}
         onChange={() => void refetch()}
       />
+
+      <TeamSection workspaceId={workspaceId} members={members} onChange={() => void refetch()} />
 
       <h2 className={styles.sectionTitle}>Billing history</h2>
       {markError && <div className={styles.error}>Could not mark the invoice as paid: {markError.message}</div>}

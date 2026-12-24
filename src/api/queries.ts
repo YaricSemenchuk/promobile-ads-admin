@@ -58,6 +58,15 @@ export const GET_ADMIN_WORKSPACE = gql`
       workspace {
         ...WorkspaceSummaryFields
       }
+      members {
+        id
+        userId
+        email
+        name
+        role
+        connectionName
+        joinedAt
+      }
       charges {
         id
         kind
@@ -282,6 +291,15 @@ export const SET_USER_ROLE = gql`
     adminSetUserRole(userId: $userId, role: $role) {
       id
       platformRole
+    }
+  }
+`;
+
+// Добавить существующего пользователя в команду воркспейса — сразу, без приглашения.
+export const ADD_WORKSPACE_MEMBER = gql`
+  mutation AdminAddWorkspaceMember($workspaceId: Int!, $userId: Int!, $role: WorkspaceRole!) {
+    adminAddWorkspaceMember(workspaceId: $workspaceId, userId: $userId, role: $role) {
+      id
     }
   }
 `;
