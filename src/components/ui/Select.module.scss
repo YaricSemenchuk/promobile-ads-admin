@@ -115,9 +115,11 @@
 }
 
 // Активный пункт ведём по mousemove (не :hover), чтобы список, прокручиваемый
-// клавишами, не отдавал выбор курсору, стоящему на месте.
+// клавишами, не отдавал выбор курсору, стоящему на месте. Фон — примесь
+// бренда, а не --button-brand-secondary-bg-*: тот в тёмной теме остаётся почти
+// белым, и белый текст пункта на нём пропадает.
 .optionActive {
-  background: var(--button-brand-secondary-bg-default, #f6f7ff);
+  background: color-mix(in srgb, var(--button-brand-primary-bg-default, #4262ff) 12%, transparent);
 }
 
 .optionSelected {
